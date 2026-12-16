@@ -1,0 +1,28 @@
+/*
+ * 字体全部自托管：构建产物里不出现任何指向站外的 @font-face。
+ *
+ * - Yohaku Sans：Manrope fork（OFL，见 src/assets/fonts/OFL.txt），拉丁主字体
+ * - MiSans：中文主字体，见 public/fonts/misans.css（woff2 已本地化到 /fonts/misans/）
+ * - KoPub World：韩文字体，见 public/fonts/kopub.css
+ *
+ * 这些变量名与 yohaku 设计令牌（tokens.css）里的 --font-sans / --font-serif 对齐。
+ */
+
+@font-face {
+  font-family: 'Yohaku Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/YohakuSans-VF.woff2') format('woff2-variations');
+}
+
+:root {
+  --app-font-sans: 'Yohaku Sans';
+  --app-font-sans-cjk:
+    'MiSans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans CJK SC', system-ui, sans-serif;
+  --app-font-serif:
+    'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun',
+    system-ui, serif;
+  --font-logo-latin: 'Yohaku Sans';
+}

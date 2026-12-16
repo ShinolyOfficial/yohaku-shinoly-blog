@@ -1,0 +1,115 @@
+/* 文章正文：只补齐 Markdown 渲染需要的最小样式，排版基调沿用 .prose 与设计令牌。 */
+
+.prose {
+  --tw-prose-body: var(--color-neutral-8);
+  --tw-prose-headings: var(--color-neutral-9);
+  --tw-prose-links: var(--color-accent);
+  --tw-prose-bold: var(--color-neutral-9);
+  --tw-prose-quotes: var(--color-neutral-7);
+  --tw-prose-quote-borders: var(--color-accent);
+  --tw-prose-code: var(--color-neutral-9);
+  --tw-prose-hr: var(--color-border);
+  --tw-prose-captions: var(--color-neutral-5);
+}
+
+.prose :where(h2, h3, h4) {
+  scroll-margin-top: 6rem;
+  letter-spacing: 0.01em;
+}
+
+.prose :where(h2) {
+  margin-top: 2.6em;
+}
+
+.prose .heading-anchor {
+  margin-left: 0.4em;
+  color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  font-size: 0.8em;
+}
+
+.prose :where(h2, h3, h4):hover .heading-anchor {
+  opacity: 1;
+}
+
+/* 行内代码 */
+.prose :where(code):not(:where(pre code)) {
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--color-neutral-5) 12%, transparent);
+  padding: 0.15em 0.35em;
+  font-size: 0.9em;
+}
+
+.prose :where(code):not(:where(pre code))::before,
+.prose :where(code):not(:where(pre code))::after {
+  content: '';
+}
+
+/* 代码块：Shiki 双主题（构建期着色，运行时无 JS） */
+.prose pre.shiki {
+  overflow-x: auto;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background-color: #fbfaf7;
+  padding: 1rem 1.1rem;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+[data-theme='dark'] .prose pre.shiki {
+  background-color: #17181a;
+}
+
+.prose pre.shiki code {
+  display: block;
+  width: fit-content;
+  min-width: 100%;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* defaultColor: false → 每个 span 带 --shiki-light / --shiki-dark 变量 */
+[data-theme='dark'] .prose pre.shiki span {
+  color: var(--shiki-dark) !important;
+}
+
+.prose pre:not(.shiki) {
+  overflow-x: auto;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background-color: color-mix(in srgb, var(--color-neutral-5) 8%, transparent);
+  padding: 1rem 1.1rem;
+  font-size: 13px;
+}
+
+/* 表格：静态内容里常见，给个克制的边框 */
+.prose :where(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.prose :where(th, td) {
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+
+.prose :where(th) {
+  color: var(--color-neutral-6);
+  font-weight: 500;
+}
+
+/* 图片 */
+.prose :where(img) {
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+}
+
+/* 脚注 / 分隔线 */
+.prose :where(hr) {
+  border-color: var(--color-border);
+}

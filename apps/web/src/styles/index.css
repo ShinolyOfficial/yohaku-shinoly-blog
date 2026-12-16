@@ -1,0 +1,10 @@
+@import './tailwindcss.css';
+@import './variables.css';
+@import './fonts.css';
+
+@import './scrollbar.css';
+@import './print.css';
+
+@import './theme.css';
+@import './mask.css';
+@import './content.css';

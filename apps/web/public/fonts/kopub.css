@@ -1,0 +1,42 @@
+/* KoPub World (KOPUS). Self-hosted under /fonts/kopub, pinned to 1.0.3. */
+/* Source: https://www.npmjs.com/package/font-kopubworld */
+@font-face {
+  font-family: 'KoPubWorld Dotum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local('KoPubWorldDotum'),
+    url('/fonts/kopub/KoPubWorld-Dotum-Medium.woff2')
+      format('woff2');
+}
+@font-face {
+  font-family: 'KoPubWorld Dotum';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local('KoPubWorldDotum'),
+    url('/fonts/kopub/KoPubWorld-Dotum-Bold.woff2')
+      format('woff2');
+}
+@font-face {
+  font-family: 'KoPubWorld Batang';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local('KoPubWorldBatang'),
+    url('/fonts/kopub/KoPubWorld-Batang-Medium.woff2')
+      format('woff2');
+}
+@font-face {
+  font-family: 'KoPubWorld Batang';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local('KoPubWorldBatang'),
+    url('/fonts/kopub/KoPubWorld-Batang-Bold.woff2')
+      format('woff2');
+}
