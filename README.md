@@ -1,3 +1,151 @@
 # yohaku-shinoly-blog
 
-个人博客项目。
+把 [yohaku-space](https://github.com/Innei/Yohaku) 的 Web 站改造成**纯静态博客**的产物仓库。
+
+- 视觉与页面结构沿用 yohaku（设计令牌、纸感、排版、页头页脚），不另做一套外观
+- 内容源是仓库内的 Markdown + JSON，构建期一次性渲染，线上零后端
+- 产物是 `apps/web/out/`，可直接丢到任何静态托管
+
+## 快速开始
+
+```bash
+git submodule update --init --recursive   # 设计令牌来自 yohaku-oss 子模块
+pnpm install
+pnpm dev                                  # http://localhost:2323
+pnpm build                                # 静态导出 → apps/web/out
+pnpm preview                              # 本地预览 out/（http://localhost:4173）
+```
+
+需要 Node.js ≥ 22 与 pnpm。
+
+## 目录结构
+
+```text
+content/                  # 唯一内容源
+  site.json               # 站点元信息（标题 / 描述 / url / 作者 / 社交）
+  navigation.json         # 页头导航
+  theme.json              # 强调色、页脚链接分区、版权起始年
+  comments.json           # 评论（默认关闭，giscus / twikoo 可切换）
+  categories.json         # 分类元信息（slug / 名称 / 描述 / 排序）
+  posts/*.md              # 文章：Markdown + frontmatter
+  pages/*.md              # 独立页面（/about、/colophon …）
+apps/web/                 # Next.js App Router（output: 'export'）
+  src/lib/content/        # 内容加载 + 构建期 Markdown 渲染
+  src/app/[locale]/       # 所有页面（语言前缀显式存在）
+  src/app/*/route.ts      # feed.xml / sitemap.xml / robots.txt / llms.txt
+  public/fonts/           # 自托管字体（Yohaku Sans / MiSans / KoPub）
+scripts/                  # 静态导出收尾与本地预览
+yohaku-oss/               # 子模块，只用 design-system/tokens.css
+```
+
+## 内容模型
+
+### 文章 `content/posts/<file>.md`
+
+```yaml
+---
+title: 标题                        # 必填
+slug: custom-slug                  # 可选，默认取文件名
+category: tech                     # 必填，对应 categories.json 的 slug
+tags: [Next.js, 静态站点]          # 可选
+date: 2026-12-10T21:00:00+08:00    # 必填，ISO 时间
+updated: 2026-12-14T10:20:00+08:00 # 可选
+summary: 列表页与 meta 用的摘要     # 可选，缺省从正文首段截取
+cover: /images/covers/x.svg        # 可选，public/ 下的绝对路径
+pinned: true                       # 可选，置顶
+draft: true                        # 可选，构建时跳过（INCLUDE_DRAFTS=1 可强制包含）
+keywords: [..]                     # 可选，SEO
+---
+
+正文使用 Markdown（GFM：表格、任务列表、删除线）。
+```
+
+路由由 `category + slug` 决定：`/<locale>/posts/<category>/<slug>/`。
+
+### 独立页面 `content/pages/<file>.md`
+
+```yaml
+---
+title: 关于
+slug: about          # 可选，默认取文件名；路由为 /<locale>/about/
+description: 副标题
+order: 1             # 页脚 / 导航排序
+nav: true            # 出现在页头导航末尾
+updated: 2026-12-01
+---
+```
+
+> 页面 slug 会占用 `/<locale>/<slug>`，不要与 `posts`、`categories`、`tags` 重名。
+
+### 多语言
+
+- 所有语言都带显式前缀：`/zh/`、`/zh-TW/`、`/en/`、`/ja/`、`/ko/`
+- 根路径 `/` 由构建期生成的 `out/index.html` 跳到默认语言（`zh`），不依赖 middleware
+- 内容回退：默认语言放 `content/posts/*.md`，某语言的译文放 `content/posts/<locale>/*.md`，
+  文件名相同的会覆盖默认语言版本；没有译文的文章回落到默认语言
+
+### 评论 `content/comments.json`
+
+```jsonc
+{
+  "enable": false,          // 默认关闭
+  "provider": "twikoo",     // "none" | "giscus" | "twikoo"
+  "twikoo": { "envId": "/twikoo", "lang": "zh-CN" },
+  "giscus": { "repo": "...", "repoId": "...", "category": "...", "categoryId": "..." }
+}
+```
+
+行为：默认不加载任何脚本；开启后滚动到视口才注入；离线或加载失败只显示一行提示，不影响正文。
+Twikoo 脚本已本地化到 `apps/web/public/twikoo/twikoo.min.js`，不依赖 CDN。
+
+## 静态化改造要点
+
+| 项 | 处理 |
+| --- | --- |
+| 导出方式 | `output: 'export'`，产物 `apps/web/out/` |
+| middleware | 删除，改为 `localePrefix: 'always'` + 根跳转页 |
+| 运行时 OG 路由 | 删除（见「剩余待办」） |
+| webhook / server action / healthz / 反代 | 全部移除 |
+| 动态路由 | 每个 `[param]` 都有 `generateStaticParams`，并设 `dynamicParams = false` |
+| 列表分页 / 排序 / 筛选 | 客户端完成，数据构建期注入 |
+| RSS / sitemap / robots / llms.txt | 构建期由 `route.ts`（`force-static`）产出 |
+| next/image | `images.unoptimized: true` |
+| 字体 / 图标 / 脚本 | 全部自托管，产物无外部资源请求（评论模块除外） |
+| 内容后端 | 无：`@mx-space/api-client`、`@mx-space/ws-client`、`better-auth` 均已移除 |
+
+## 旧 mx-space 内容如何导入
+
+旧站内容在 mx-core 里，需要先导出成 Markdown，再放进 `content/`。脚本按下面的映射写就行：
+
+1. 从 mx-core 拉取文章列表：`GET {API_URL}/posts?size=100&page=n`，逐篇取 `GET {API_URL}/posts/{category}/{slug}?single=true`
+2. `text` 字段若为 Markdown，直接写入正文；若为 Lexical JSON，先用 `@mx-space/editor`
+   的 `lexicalToMarkdown`（或任意 Lexical → MD 转换器）转成 Markdown
+3. frontmatter 映射：
+
+   | mx-core 字段 | 本仓库字段 |
+   | --- | --- |
+   | `title` | `title` |
+   | `slug` | `slug` |
+   | `category.slug` | `category` |
+   | `tags` | `tags` |
+   | `createdAt` | `date` |
+   | `modifiedAt` | `updated` |
+   | `summary` | `summary` |
+   | `meta.cover` | `cover` |
+   | `pinAt` 非空 | `pinned: true` |
+
+4. 分类写入 `content/categories.json`（`slug` / `name` / `description` / `order`）
+5. 独立页面同理：`GET {API_URL}/pages/{slug}` → `content/pages/<slug>.md`
+6. 图片：把 mx-core 的图床文件下载到 `apps/web/public/images/`，正文与 `cover` 里的
+   绝对地址改成 `/images/...`
+7. 跑 `pnpm build`，检查 `out/sitemap.xml` 里的条目数量与旧站一致
+
+## 剩余待办
+
+- **构建期 OG 图**：运行时 OG 路由已删除，目前只用文章封面 / 站点元信息做 `og:image`。
+  要做每篇独立的 OG 图，需要引入 satori + 一款 TTF/OTF 中文字体（仓库里现在只有 woff2），
+  再在构建期输出 PNG。
+- **搜索**：还没有构建期索引与客户端搜索面板。
+- **手记 / 一言 / 时间线 / 友链 / 项目**：这些页面的数据模型还没定，暂未迁移。
+- **本地写作后台**：内容模型已定（见上），编辑器与预览服务属下一阶段。
+- **归档页**：按年份聚合的视图还没做（当前 `posts` 列表是平铺 + 客户端分页）。
