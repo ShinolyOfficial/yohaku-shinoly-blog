@@ -1,8 +1,11 @@
 import { locales } from '~/i18n/config'
 import {
   getCategories,
+  getNotes,
   getPages,
   getPosts,
+  getProjects,
+  getSays,
   getSiteConfig,
   getTags,
 } from '~/lib/content/loader'
@@ -30,14 +33,37 @@ export const GET = async () => {
     const pages = await getPages(locale)
     const categories = await getCategories(locale)
     const tags = await getTags(locale)
+    const notes = await getNotes(locale)
+    const projects = await getProjects(locale)
     const latest = posts[0]?.updated ?? new Date().toISOString()
 
     entries.push(
       { path: `/${locale}/`, lastModified: latest, priority: 1 },
       { path: `/${locale}/posts/`, lastModified: latest, priority: 0.9 },
+      { path: `/${locale}/notes/`, lastModified: notes[0]?.updated ?? latest, priority: 0.7 },
+      { path: `/${locale}/says/`, lastModified: getSays()[0]?.date ?? latest, priority: 0.6 },
+      { path: `/${locale}/timeline/`, lastModified: latest, priority: 0.6 },
+      { path: `/${locale}/projects/`, lastModified: projects[0]?.date ?? latest, priority: 0.6 },
+      { path: `/${locale}/friends/`, lastModified: latest, priority: 0.5 },
+      { path: `/${locale}/archive/`, lastModified: latest, priority: 0.5 },
       { path: `/${locale}/categories/`, lastModified: latest, priority: 0.6 },
       { path: `/${locale}/tags/`, lastModified: latest, priority: 0.6 },
     )
+
+    for (const note of notes) {
+      entries.push({
+        path: `/${locale}${routes.note(note.slug)}/`,
+        lastModified: note.updated,
+        priority: 0.7,
+      })
+    }
+    for (const project of projects) {
+      entries.push({
+        path: `/${locale}${routes.project(project.slug)}/`,
+        lastModified: project.date,
+        priority: 0.5,
+      })
+    }
 
     for (const post of posts) {
       entries.push({
