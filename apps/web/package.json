@@ -13,6 +13,7 @@
   "dependencies": {
     "@shikijs/rehype": "3.22.0",
     "@tailwindcss/typography": "0.5.20",
+    "@yohaku/design-system": "workspace:*",
     "clsx": "2.1.1",
     "gray-matter": "4.0.3",
     "next": "16.5.0",
