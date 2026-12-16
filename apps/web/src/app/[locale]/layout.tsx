@@ -39,7 +39,7 @@ export const generateMetadata = async ({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> => {
   const { locale } = await params
-  const site = getSiteConfig()
+  const site = getSiteConfig(locale)
 
   return {
     metadataBase: new URL(site.url),
@@ -89,10 +89,10 @@ export default async function LocaleLayout({
   setRequestLocale(locale)
 
   const messages = await getMessages()
-  const site = getSiteConfig()
-  const theme = getThemeConfig()
+  const site = getSiteConfig(locale)
+  const theme = getThemeConfig(locale)
   const pages = await getPages(locale)
-  const nav = getNavigation()
+  const nav = getNavigation(locale)
 
   // 独立页面可声明 nav: true，自动并入页头导航（排在配置项之前）
   const pageNav = pages

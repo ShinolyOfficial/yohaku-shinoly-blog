@@ -1,0 +1,19 @@
+{
+  "footerSections": [
+    {
+      "name": "このサイト",
+      "links": [
+        { "name": "このサイトについて", "href": "/about" },
+        { "name": "このサイトの作り", "href": "/colophon" }
+      ]
+    },
+    {
+      "name": "見る",
+      "links": [
+        { "name": "すべての記事", "href": "/posts" },
+        { "name": "カテゴリ", "href": "/categories" },
+        { "name": "タグ", "href": "/tags" }
+      ]
+    }
+  ]
+}

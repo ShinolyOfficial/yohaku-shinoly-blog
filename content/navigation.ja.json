@@ -1,0 +1,12 @@
+[
+  { "title": "ホーム", "href": "/" },
+  { "title": "記事", "href": "/posts" },
+  { "title": "手記", "href": "/notes" },
+  { "title": "ひとこと", "href": "/says" },
+  { "title": "時間軸", "href": "/timeline" },
+  { "title": "プロジェクト", "href": "/projects" },
+  { "title": "リンク", "href": "/friends" },
+  { "title": "アーカイブ", "href": "/archive" },
+  { "title": "カテゴリ", "href": "/categories" },
+  { "title": "タグ", "href": "/tags" }
+]

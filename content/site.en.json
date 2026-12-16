@@ -1,0 +1,13 @@
+{
+  "title": "Yohaku",
+  "description": "A quiet corner for writing, technology and life — a purely static personal blog.",
+  "keywords": ["Yohaku", "blog", "writing", "frontend", "design"],
+  "author": {
+    "bio": "Writes words, also writes code."
+  },
+  "motto": "In the blank space, there is breathing.",
+  "hero": {
+    "title": "Yohaku",
+    "subtitle": "Writing, technology and life"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "footerSections": [
+    {
+      "name": "關於",
+      "links": [
+        { "name": "關於本站", "href": "/about" },
+        { "name": "這個站是怎麼構建的", "href": "/colophon" }
+      ]
+    },
+    {
+      "name": "瀏覽",
+      "links": [
+        { "name": "全部文章", "href": "/posts" },
+        { "name": "分類", "href": "/categories" },
+        { "name": "標籤", "href": "/tags" }
+      ]
+    }
+  ]
+}

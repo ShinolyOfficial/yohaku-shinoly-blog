@@ -35,7 +35,7 @@ export const generateMetadata = async ({
   const category = await getCategory(locale, slug)
   if (!category) return {}
 
-  const site = getSiteConfig()
+  const site = getSiteConfig(locale)
   const t = await getTranslations({ locale, namespace: 'common' })
 
   return {

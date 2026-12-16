@@ -32,7 +32,7 @@ export const generateMetadata = async ({
   params: Promise<{ locale: string; name: string }>
 }): Promise<Metadata> => {
   const { locale, name } = await params
-  const site = getSiteConfig()
+  const site = getSiteConfig(locale)
   const decoded = decodeURIComponent(name)
 
   return {

@@ -15,7 +15,7 @@ export const generateMetadata = async ({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> => {
   const { locale } = await params
-  const site = getSiteConfig()
+  const site = getSiteConfig(locale)
   const t = await getTranslations({ locale, namespace: 'common' })
 
   return {

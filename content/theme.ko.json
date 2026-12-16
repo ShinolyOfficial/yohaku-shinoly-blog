@@ -1,0 +1,19 @@
+{
+  "footerSections": [
+    {
+      "name": "소개",
+      "links": [
+        { "name": "이 사이트에 대하여", "href": "/about" },
+        { "name": "이 사이트를 만든 방법", "href": "/colophon" }
+      ]
+    },
+    {
+      "name": "둘러보기",
+      "links": [
+        { "name": "모든 글", "href": "/posts" },
+        { "name": "카테고리", "href": "/categories" },
+        { "name": "태그", "href": "/tags" }
+      ]
+    }
+  ]
+}

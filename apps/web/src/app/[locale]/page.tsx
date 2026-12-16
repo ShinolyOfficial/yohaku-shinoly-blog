@@ -13,7 +13,7 @@ export const generateMetadata = async ({
   params: Promise<{ locale: string }>
 }): Promise<Metadata> => {
   const { locale } = await params
-  const site = getSiteConfig()
+  const site = getSiteConfig(locale)
 
   return {
     alternates: {
@@ -39,7 +39,7 @@ export default async function HomePage({
     getTranslations({ locale, namespace: 'common' }),
     getTranslations({ locale, namespace: 'home' }),
   ])
-  const site = getSiteConfig()
+  const site = getSiteConfig(locale)
   const posts = await getPosts(locale)
   const categories = await getCategories(locale)
   const tags = await getTags(locale)

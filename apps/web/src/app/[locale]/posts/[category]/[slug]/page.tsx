@@ -42,7 +42,7 @@ export const generateMetadata = async ({
   const post = await getPost(locale, category, slug)
   if (!post) return {}
 
-  const site = getSiteConfig()
+  const site = getSiteConfig(locale)
   const url = `${site.url}/${locale}${routes.post(post)}`
 
   return {
@@ -80,7 +80,7 @@ export default async function PostDetailPage({
   if (!post) notFound()
 
   const t = await getTranslations({ locale, namespace: 'common' })
-  const site = getSiteConfig()
+  const site = getSiteConfig(locale)
   const comments = getCommentsConfig()
   const categoryInfo = await getCategory(locale, post.category)
   const siblings = await getPosts(locale)

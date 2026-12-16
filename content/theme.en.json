@@ -1,0 +1,19 @@
+{
+  "footerSections": [
+    {
+      "name": "About",
+      "links": [
+        { "name": "About this site", "href": "/about" },
+        { "name": "How this site is built", "href": "/colophon" }
+      ]
+    },
+    {
+      "name": "Browse",
+      "links": [
+        { "name": "All writing", "href": "/posts" },
+        { "name": "Categories", "href": "/categories" },
+        { "name": "Tags", "href": "/tags" }
+      ]
+    }
+  ]
+}
