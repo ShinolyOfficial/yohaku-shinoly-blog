@@ -1,0 +1,20 @@
+{
+  "enable": false,
+  "provider": "twikoo",
+  "giscus": {
+    "repo": "your-name/your-repo",
+    "repoId": "",
+    "category": "Announcements",
+    "categoryId": "",
+    "mapping": "pathname",
+    "strict": "0",
+    "reactionsEnabled": "1",
+    "inputPosition": "bottom",
+    "theme": "light",
+    "themeDark": "dark"
+  },
+  "twikoo": {
+    "envId": "/twikoo",
+    "lang": "zh-CN"
+  }
+}

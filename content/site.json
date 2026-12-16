@@ -1,0 +1,20 @@
+{
+  "title": "余白",
+  "description": "写作、技术与生活的留白处。一个纯静态的个人博客。",
+  "url": "https://blog.example.com",
+  "keywords": ["余白", "博客", "写作", "前端", "设计"],
+  "author": {
+    "name": "Shinoly",
+    "bio": "写字，也写代码。",
+    "avatar": "/images/avatar.svg",
+    "social": [
+      { "label": "GitHub", "href": "https://github.com/" },
+      { "label": "RSS", "href": "/feed.xml" }
+    ]
+  },
+  "motto": "留白处，见呼吸。",
+  "hero": {
+    "title": "余白",
+    "subtitle": "写作、技术与生活的留白处"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "accent": "#3f7d6f",
+  "copyrightSince": "2021",
+  "footerSections": [
+    {
+      "name": "关于",
+      "links": [
+        { "name": "关于本站", "href": "/about" },
+        { "name": "这个站点是怎么构建的", "href": "/colophon" }
+      ]
+    },
+    {
+      "name": "浏览",
+      "links": [
+        { "name": "全部文章", "href": "/posts" },
+        { "name": "分类", "href": "/categories" },
+        { "name": "标签", "href": "/tags" }
+      ]
+    }
+  ]
+}

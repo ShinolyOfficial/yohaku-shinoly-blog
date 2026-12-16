@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "tech",
+    "name": "技术",
+    "description": "工程实践、前端与工具链",
+    "order": 1
+  },
+  {
+    "slug": "writing",
+    "name": "写作",
+    "description": "关于写作本身，以及写作之外的事",
+    "order": 2
+  },
+  {
+    "slug": "life",
+    "name": "生活",
+    "description": "日常、观察与随手记录",
+    "order": 3
+  }
+]
