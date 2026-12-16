@@ -1,0 +1,4 @@
+packages:
+  - apps/web
+  # 设计令牌来自 yohaku-oss 子模块（sparse-checkout 仅检出 design-system）。
+  - yohaku-oss/design-system

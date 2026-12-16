@@ -1,0 +1,16 @@
+{
+  "name": "yohaku-shinoly-blog",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@10.12.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "git submodule update --init --recursive && pnpm install",
+    "dev": "git submodule update --init --recursive && pnpm --filter @shinoly/web dev",
+    "build": "git submodule update --init --recursive && pnpm --filter @shinoly/web build",
+    "preview": "pnpm --filter @shinoly/web preview",
+    "lint": "pnpm --filter @shinoly/web lint"
+  }
+}
