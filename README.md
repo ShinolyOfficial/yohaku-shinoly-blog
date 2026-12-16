@@ -12,6 +12,7 @@
 git submodule update --init --recursive   # 设计令牌来自 yohaku-oss 子模块
 pnpm install
 pnpm dev                                  # http://localhost:2323
+pnpm admin                                # 本地写作后台 http://127.0.0.1:2333
 pnpm build                                # 静态导出 → apps/web/out
 pnpm preview                              # 本地预览 out/（http://localhost:4173）
 ```
@@ -39,6 +40,7 @@ apps/web/                 # Next.js App Router（output: 'export'）
   src/lib/content/        # 内容加载 + 构建期 Markdown 渲染
   src/app/[locale]/       # 所有页面（语言前缀显式存在）
   src/app/*/route.ts      # feed.xml / sitemap.xml / robots.txt / llms.txt
+  scripts/admin/          # 本地写作后台（只在本地跑，不进构建产物）
   public/fonts/           # 自托管字体（Yohaku Sans / MiSans / KoPub）
 scripts/                  # 静态导出收尾与本地预览
 yohaku-oss/               # 子模块，只用 design-system/tokens.css
@@ -194,6 +196,51 @@ order: 1                   # 可选，列表排序（小在前）
 行为：默认不加载任何脚本；开启后滚动到视口才注入；离线或加载失败只显示一行提示，不影响正文。
 Twikoo 脚本已本地化到 `apps/web/public/twikoo/twikoo.min.js`，不依赖 CDN。
 
+## 本地写作后台
+
+替代 mx-space 后台的最小实现：一个 Node 自带的 HTTP 服务 + 原生 DOM 前端，
+直接读写仓库里的 `content/` 与 `apps/web/public/`，没有数据库、没有外部服务。
+
+```bash
+pnpm admin        # http://127.0.0.1:2333
+# 换端口：ADMIN_PORT=2444 pnpm admin
+```
+
+- 端口固定 **2333**，只监听 `127.0.0.1`（局域网不可访问）
+- 代码在 `apps/web/scripts/admin/`，不在 `src/` 里，**不会进入 `pnpm build` 的产物**
+- `pnpm dev`（2323）、`pnpm preview`（4173）、`pnpm build` 都不受影响，可以同时开
+
+### 能做什么
+
+| 模块 | 说明 |
+| --- | --- |
+| 文章 / 手记 / 项目 / 独立页面 | Markdown 编辑器 + frontmatter 表单，左右分栏实时预览，与站点使用同一套 remark / rehype / shiki 管线 |
+| 草稿与发布 | 「存草稿」写 `draft: true`（构建时跳过），「发布」写 `draft: false`；列表可只看草稿 / 只看已发布 |
+| 多语言 | 语言下拉切换；非默认语言保存时写入 `content/<type>/<locale>/`，未翻译的内容会标「未翻译」，打开时提示「当前是默认语言原文」 |
+| 一言 / 友链 | JSON 编辑器 + 结构预览（一言列表、友链分组卡片） |
+| 站点 / 导航文案 | `site.json`、`navigation.json` 及其 `<locale>` 覆盖文件；打开非默认语言时用默认语言内容预填，保存后写入 `<name>.<locale>.json` |
+| 图片 | 封面上传、正文插图；落到 `apps/web/public/images/uploads/`，返回 `/images/uploads/...` 的相对路径并插入正文 |
+| 列表 | 按标题 / 文件名搜索，按草稿状态筛选，按日期倒序；当前打开的文件高亮 |
+| 快捷键 | `Ctrl/Cmd + S` 保存 |
+
+改变内容的完整流程：
+
+```bash
+pnpm admin        # 1. 在后台写、存草稿或发布
+pnpm build        # 2. 重新生成 apps/web/out/
+pnpm preview      # 3. 本地看构建结果（http://localhost:4173）
+```
+
+深链可直接打开某篇：`http://127.0.0.1:2333/#notes/2026-12-winter-light.md`
+（`#<type>/<file>`，`#navigation` 这类只写类型则打开对应 JSON）。
+
+### 约束
+
+- 后台只做「写文件」，不做发布：保存后必须重新 `pnpm build` 才会更新站点
+- 新建内容时文件名默认取 `slug`，其次取标题的 ASCII 形式；纯中文标题请手动填 slug
+- 删除操作直接从磁盘移除文件（有二次确认），不会进回收站
+- 图片只允许 `png/jpg/jpeg/svg/webp/gif/avif`，单文件 ≤ 8MB
+
 ## 静态化改造要点
 
 | 项 | 处理 |
@@ -242,7 +289,8 @@ Twikoo 脚本已本地化到 `apps/web/public/twikoo/twikoo.min.js`，不依赖 
   要做每篇独立的 OG 图，需要引入 satori + 一款 TTF/OTF 中文字体（仓库里现在只有 woff2），
   再在构建期输出 PNG。
 - **搜索**：还没有构建期索引与客户端搜索面板。
-- **本地写作后台**：内容模型已定（见上），编辑器与预览服务属下一阶段。
+- **后台增强**：写作后台只做本地写文件，没有版本对比、批量发布与草稿预览站点；
+  分类 / 主题 / 评论配置目前仍手改 JSON。
 - **评论后端**：前端已支持 giscus / twikoo 切换，但 Twikoo 的服务端函数需要自备部署。
 - **思考 / 技能 / 回忆等源站页面**：暂无对应内容源，未迁移。
 - **旧站数据导入脚本**：映射表已写进本文，脚本尚未落地。

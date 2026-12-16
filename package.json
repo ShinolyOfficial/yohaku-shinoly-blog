@@ -11,6 +11,7 @@
     "dev": "git submodule update --init --recursive && pnpm --filter @shinoly/web dev",
     "build": "git submodule update --init --recursive && pnpm --filter @shinoly/web build",
     "preview": "pnpm --filter @shinoly/web preview",
+    "admin": "node apps/web/scripts/admin/server.mjs",
     "lint": "pnpm --filter @shinoly/web lint"
   }
 }
