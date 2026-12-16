@@ -23,11 +23,17 @@ pnpm preview                              # 本地预览 out/（http://localhost
 ```text
 content/                  # 唯一内容源
   site.json               # 站点元信息（标题 / 描述 / url / 作者 / 社交）
+  site.<locale>.json      # 某语言的站点标题与文案覆盖（可选）
   navigation.json         # 页头导航
+  navigation.<locale>.json# 某语言的导航（可选，整体替换）
   theme.json              # 强调色、页脚链接分区、版权起始年
   comments.json           # 评论（默认关闭，giscus / twikoo 可切换）
   categories.json         # 分类元信息（slug / 名称 / 描述 / 排序）
+  friends.json            # 友链：按分组组织
+  says.json               # 一言：短句数组
   posts/*.md              # 文章：Markdown + frontmatter
+  notes/*.md              # 手记：Markdown + frontmatter
+  projects/*.md           # 项目：Markdown + frontmatter
   pages/*.md              # 独立页面（/about、/colophon …）
 apps/web/                 # Next.js App Router（output: 'export'）
   src/lib/content/        # 内容加载 + 构建期 Markdown 渲染
@@ -75,14 +81,104 @@ updated: 2026-12-01
 ---
 ```
 
-> 页面 slug 会占用 `/<locale>/<slug>`，不要与 `posts`、`categories`、`tags` 重名。
+> 页面 slug 会占用 `/<locale>/<slug>`，不要与 `posts`、`notes`、`says`、`timeline`、
+> `friends`、`projects`、`archive`、`categories`、`tags` 重名。
+
+### 手记 `content/notes/<file>.md`
+
+```yaml
+---
+title: 冬日午后的光            # 必填
+slug: winter-light             # 可选，默认取文件名；路由为 /<locale>/notes/<slug>/
+date: 2026-12-14T15:40:00+08:00
+updated: 2026-12-15T09:00:00+08:00  # 可选
+topic: 生活                    # 可选，列表与详情里的主题标签
+mood: 平静                     # 可选
+weather: 晴                    # 可选
+cover: /images/covers/x.svg    # 可选
+summary: 列表页用的一句话摘要   # 可选，缺省从正文截取
+bookmark: true                 # 可选，标记为值得回看
+draft: true                    # 可选，构建时跳过
+---
+```
+
+编号（`Letter №001`）按时间正序自动生成，列表按时间倒序、按年份分组，
+客户端「加载更多」每次追加 6 条。
+
+### 一言 `content/says.json`
+
+```jsonc
+[
+  {
+    "id": "2026-12-15-1",              // 唯一，用于 React key 与时间线 id
+    "date": "2026-12-15T09:12:00+08:00",
+    "content": "把待办事项删到只剩三件。", // 纯文本，换行用 \n
+    "images": ["/images/x.png"],       // 可选，public/ 下的路径
+    "source": "读书笔记"                // 可选，出处 / 地点
+  }
+]
+```
+
+列表按时间倒序，客户端「加载更多」每次追加 5 条；时间线里以纯文本条目出现（无详情页）。
+
+### 项目 `content/projects/<file>.md`
+
+```yaml
+---
+name: yohaku-shinoly-blog  # 必填
+slug: yohaku-shinoly-blog  # 可选，默认取文件名；路由为 /<locale>/projects/<slug>/
+date: 2026-11-20T10:00:00+08:00
+status: 进行中              # 可选，进行中 / 已完成 / 归档
+url: https://blog.example.com   # 可选，线上地址
+repo: https://github.com/...    # 可选，源码地址
+tags: [Next.js, 静态站点]        # 可选
+description: 列表页的一句话说明   # 可选，缺省从正文截取
+order: 1                   # 可选，列表排序（小在前）
+---
+```
+
+列表沿用源站的两列行式排版；每行都能点进详情页，正文就是 Markdown。
+
+### 友链 `content/friends.json`
+
+```jsonc
+{
+  "apply": "友链申请说明，Markdown 可省",   // 可选，渲染在页面底部
+  "groups": [
+    {
+      "name": "长期往来",
+      "description": "分组说明",           // 可选
+      "links": [
+        {
+          "name": "纸间",
+          "href": "https://example.com",
+          "description": "一句话自述",      // 可选
+          "avatar": "/images/x.svg"        // 可选，缺省用名字首字
+        }
+      ]
+    }
+  ]
+}
+```
+
+### 时间线 / 归档
+
+两者都不需要单独的数据文件，构建期从已有内容聚合：
+
+- `/<locale>/timeline/`：文章 + 手记 + 一言按时间倒序，客户端按类型（全部 / 文章 / 手记 / 一言）筛选，
+  再按年、月分组
+- `/<locale>/archive/`：只聚合文章，按年份分组
 
 ### 多语言
 
 - 所有语言都带显式前缀：`/zh/`、`/zh-TW/`、`/en/`、`/ja/`、`/ko/`
 - 根路径 `/` 由构建期生成的 `out/index.html` 跳到默认语言（`zh`），不依赖 middleware
 - 内容回退：默认语言放 `content/posts/*.md`，某语言的译文放 `content/posts/<locale>/*.md`，
-  文件名相同的会覆盖默认语言版本；没有译文的文章回落到默认语言
+  文件名相同的会覆盖默认语言版本；没有译文的文章回落到默认语言。`notes/`、`projects/`
+  用同一套规则
+- 导航与站点文案：`content/navigation.json`、`content/site.json` 是默认语言；
+  `navigation.<locale>.json` 整体替换导航，`site.<locale>.json` 按字段覆盖标题、描述、
+  motto、hero 与作者简介，`theme.<locale>.json` 覆盖页脚分区
 
 ### 评论 `content/comments.json`
 
@@ -146,8 +242,7 @@ Twikoo 脚本已本地化到 `apps/web/public/twikoo/twikoo.min.js`，不依赖 
   要做每篇独立的 OG 图，需要引入 satori + 一款 TTF/OTF 中文字体（仓库里现在只有 woff2），
   再在构建期输出 PNG。
 - **搜索**：还没有构建期索引与客户端搜索面板。
-- **手记 / 一言 / 时间线 / 友链 / 项目**：这些页面的数据模型还没定，暂未迁移。
 - **本地写作后台**：内容模型已定（见上），编辑器与预览服务属下一阶段。
-- **归档页**：按年份聚合的视图还没做（当前 `posts` 列表是平铺 + 客户端分页）。
-- **导航 / 站点文案的多语言**：`content/navigation.json`、`site.json` 目前只有一份默认语言
-  文案，非默认语言下页头与站点标题仍为中文（文章与页面已支持按语言分目录覆盖）。
+- **评论后端**：前端已支持 giscus / twikoo 切换，但 Twikoo 的服务端函数需要自备部署。
+- **思考 / 技能 / 回忆等源站页面**：暂无对应内容源，未迁移。
+- **旧站数据导入脚本**：映射表已写进本文，脚本尚未落地。
