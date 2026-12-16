@@ -1,0 +1,43 @@
+{
+  "apply": "想交换友链的话，把你的站点标题、地址和一句话介绍发到邮箱即可。\n\n- 站点以个人写作为主\n- 能正常访问，启用了 HTTPS\n- 内容合法，没有过多广告",
+  "groups": [
+    {
+      "name": "长期往来",
+      "description": "常读的博客，文字耐看",
+      "links": [
+        {
+          "name": "余白",
+          "href": "https://blog.example.com",
+          "description": "本站。写作、技术与生活的留白处。",
+          "avatar": "/images/avatar.svg"
+        },
+        {
+          "name": "纸间",
+          "href": "https://example.com/paper",
+          "description": "一个只写长文的博客，更新很慢。"
+        },
+        {
+          "name": "夜航",
+          "href": "https://example.com/night-flight",
+          "description": "深夜更新，白天沉默。"
+        }
+      ]
+    },
+    {
+      "name": "工具与灵感",
+      "description": "做东西的人",
+      "links": [
+        {
+          "name": "Mizuki",
+          "href": "https://github.com/matsuzaka-yuki/Mizuki",
+          "description": "静态博客模板，本仓库的评论方案来自这里。"
+        },
+        {
+          "name": "Shiki",
+          "href": "https://shiki.style",
+          "description": "构建期代码高亮，本仓库的代码块由它渲染。"
+        }
+      ]
+    }
+  ]
+}

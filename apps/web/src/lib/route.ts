@@ -14,6 +14,14 @@ export const routes = {
   tags: '/tags',
   tag: (name: string) => `/tags/${encodeURIComponent(name)}`,
   page: (slug: string) => `/${slug}`,
+  notes: '/notes',
+  note: (slug: string) => `/notes/${slug}`,
+  says: '/says',
+  timeline: '/timeline',
+  archives: '/archive',
+  friends: '/friends',
+  projects: '/projects',
+  project: (slug: string) => `/projects/${slug}`,
 } as const
 
 export const isExternal = (href: string) => /^https?:\/\//.test(href)

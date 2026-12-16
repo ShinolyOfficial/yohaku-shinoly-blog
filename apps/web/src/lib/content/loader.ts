@@ -16,15 +16,24 @@ import type {
   Category,
   CategoryMeta,
   CommentsConfig,
+  FriendsConfig,
   NavItem,
+  Note,
+  NoteFrontmatter,
+  NoteMeta,
   Page,
   PageFrontmatter,
   PageMeta,
   Post,
   PostFrontmatter,
+  Project,
+  ProjectFrontmatter,
+  ProjectMeta,
+  SayItem,
   SiteConfig,
   TagInfo,
   ThemeConfig,
+  TimelineEntry,
 } from './types'
 
 export const CONTENT_DIR =
@@ -36,22 +45,69 @@ const readJson = <T,>(file: string, fallback: T): T => {
   return JSON.parse(readFileSync(full, 'utf8')) as T
 }
 
-export const getSiteConfig = cache((): SiteConfig =>
-  readJson<SiteConfig>('site.json', {
+const readOptionalJson = <T,>(file: string): T | undefined => {
+  const full = path.join(CONTENT_DIR, file)
+  if (!existsSync(full)) return undefined
+  return JSON.parse(readFileSync(full, 'utf8')) as T
+}
+
+/**
+ * 站点元信息：默认语言写在 site.json，某语言的差异写在 site.<locale>.json，
+ * 只覆盖出现的字段（作者对象按字段合并）。
+ */
+export const getSiteConfig = cache((locale: string = defaultLocale): SiteConfig => {
+  const base = readJson<SiteConfig>('site.json', {
     title: 'Yohaku',
     description: '',
     url: 'http://localhost:2323',
     author: { name: 'Yohaku' },
-  }),
-)
+  })
+  const override =
+    locale === defaultLocale
+      ? undefined
+      : readOptionalJson<Partial<SiteConfig>>(`site.${locale}.json`)
 
-export const getThemeConfig = cache((): ThemeConfig =>
-  readJson<ThemeConfig>('theme.json', {}),
-)
+  if (!override) return base
 
-export const getNavigation = cache((): NavItem[] =>
-  readJson<NavItem[]>('navigation.json', []),
-)
+  return {
+    ...base,
+    ...override,
+    keywords: override.keywords ?? base.keywords,
+    author: { ...base.author, ...override.author },
+    hero: override.hero ?? base.hero,
+  }
+})
+
+/** 主题与页脚：theme.<locale>.json 只覆盖译好的页脚分区，强调色等保持全局一致。 */
+export const getThemeConfig = cache((locale: string = defaultLocale): ThemeConfig => {
+  const base = readJson<ThemeConfig>('theme.json', {})
+  const override =
+    locale === defaultLocale
+      ? undefined
+      : readOptionalJson<Partial<ThemeConfig>>(`theme.${locale}.json`)
+
+  if (!override) return base
+
+  return {
+    ...base,
+    ...override,
+    footerSections: override.footerSections ?? base.footerSections,
+  }
+})
+
+/**
+ * 页头导航：默认语言写在 navigation.json，某语言写在 navigation.<locale>.json。
+ * 语言文件存在即整体替换，避免逐条合并带来的顺序歧义。
+ */
+export const getNavigation = cache((locale: string = defaultLocale): NavItem[] => {
+  const items =
+    (locale === defaultLocale
+      ? undefined
+      : readOptionalJson<NavItem[]>(`navigation.${locale}.json`)) ??
+    readJson<NavItem[]>('navigation.json', [])
+
+  return items.filter((item) => !item.locales || item.locales.includes(locale))
+})
 
 export const getCommentsConfig = cache((): CommentsConfig =>
   readJson<CommentsConfig>('comments.json', {
@@ -248,6 +304,199 @@ export const getPage = async (
   slug: string,
 ): Promise<Page | undefined> =>
   (await loadPages(locale)).find((page) => page.slug === slug)
+
+/* ---------- 手记 ---------- */
+
+const buildNote = async (
+  file: { name: string; full: string },
+  locale: string,
+): Promise<Note | null> => {
+  const raw = readFileSync(file.full, 'utf8')
+  const { data, content } = parseFrontmatter(raw)
+  const frontmatter = data as unknown as NoteFrontmatter
+  if (!isPublished(frontmatter)) return null
+  const { html, headings } = await renderMarkdown(content)
+
+  return {
+    slug: frontmatter.slug ?? slugOf(file.name),
+    // 编号在排序后统一分配
+    nid: '',
+    title: frontmatter.title,
+    date: new Date(frontmatter.date).toISOString(),
+    updated: new Date(frontmatter.updated ?? frontmatter.date).toISOString(),
+    summary: frontmatter.summary ?? toPlainSummary(content),
+    cover: frontmatter.cover,
+    mood: frontmatter.mood,
+    weather: frontmatter.weather,
+    topic: frontmatter.topic,
+    bookmark: frontmatter.bookmark === true,
+    locale,
+    markdown: content,
+    html,
+    headings,
+  }
+}
+
+/** 手记按时间正序编号（001 起），列表按时间倒序展示。 */
+const loadNotes = cache(async (locale: string): Promise<Note[]> => {
+  const files = gatherLocalized(path.join(CONTENT_DIR, 'notes'), locale)
+  const notes = (await Promise.all(files.map((file) => buildNote(file, locale))))
+    .filter((note): note is Note => Boolean(note?.title))
+    .sort((a, b) => +new Date(a.date) - +new Date(b.date))
+    .map((note, index) => ({
+      ...note,
+      nid: String(index + 1).padStart(3, '0'),
+    }))
+
+  return notes.reverse()
+})
+
+export const getNotes = (locale: string) => loadNotes(locale)
+
+/** 列表页只需要元信息：不把渲染好的 HTML 一起塞进客户端 props。 */
+const pickNoteMeta = (note: Note): NoteMeta => ({
+  slug: note.slug,
+  nid: note.nid,
+  title: note.title,
+  date: note.date,
+  updated: note.updated,
+  summary: note.summary,
+  cover: note.cover,
+  mood: note.mood,
+  weather: note.weather,
+  topic: note.topic,
+  bookmark: note.bookmark,
+  locale: note.locale,
+})
+
+export const getNoteList = async (locale: string): Promise<NoteMeta[]> =>
+  (await loadNotes(locale)).map(pickNoteMeta)
+
+export const getNote = async (
+  locale: string,
+  slug: string,
+): Promise<Note | undefined> =>
+  (await loadNotes(locale)).find((note) => note.slug === slug)
+
+/* ---------- 一言 ---------- */
+
+export const getSays = cache((): SayItem[] =>
+  readJson<SayItem[]>('says.json', []).sort(byDateDesc),
+)
+
+/* ---------- 项目 ---------- */
+
+const buildProject = async (
+  file: { name: string; full: string },
+  locale: string,
+): Promise<Project | null> => {
+  const raw = readFileSync(file.full, 'utf8')
+  const { data, content } = parseFrontmatter(raw)
+  const frontmatter = data as unknown as ProjectFrontmatter
+  if (!isPublished(frontmatter)) return null
+  const { html, headings } = await renderMarkdown(content)
+
+  return {
+    slug: frontmatter.slug ?? slugOf(file.name),
+    name: frontmatter.name,
+    date: new Date(frontmatter.date).toISOString(),
+    status: frontmatter.status,
+    url: frontmatter.url,
+    repo: frontmatter.repo,
+    tags: frontmatter.tags ?? [],
+    description: frontmatter.description ?? toPlainSummary(content),
+    order: frontmatter.order ?? Number.MAX_SAFE_INTEGER,
+    locale,
+    markdown: content,
+    html,
+    headings,
+  }
+}
+
+const loadProjects = cache(async (locale: string): Promise<Project[]> => {
+  const files = gatherLocalized(path.join(CONTENT_DIR, 'projects'), locale)
+  const projects = await Promise.all(
+    files.map((file) => buildProject(file, locale)),
+  )
+
+  return projects
+    .filter((project): project is Project => Boolean(project?.name))
+    .sort((a, b) =>
+      a.order === b.order ? byDateDesc(a, b) : a.order - b.order,
+    )
+})
+
+export const getProjects = (locale: string) => loadProjects(locale)
+
+const pickProjectMeta = (project: Project): ProjectMeta => ({
+  slug: project.slug,
+  name: project.name,
+  date: project.date,
+  status: project.status,
+  url: project.url,
+  repo: project.repo,
+  tags: project.tags,
+  description: project.description,
+  order: project.order,
+  locale: project.locale,
+})
+
+export const getProjectList = async (locale: string): Promise<ProjectMeta[]> =>
+  (await loadProjects(locale)).map(pickProjectMeta)
+
+export const getProject = async (
+  locale: string,
+  slug: string,
+): Promise<Project | undefined> =>
+  (await loadProjects(locale)).find((project) => project.slug === slug)
+
+/* ---------- 友链 ---------- */
+
+export const getFriends = cache((): FriendsConfig =>
+  readJson<FriendsConfig>('friends.json', { groups: [] }),
+)
+
+/* ---------- 时间线 ---------- */
+
+/** 构建期聚合文章、手记、一言，客户端只做类型筛选与分组。 */
+export const getTimeline = cache(async (locale: string): Promise<TimelineEntry[]> => {
+  const [posts, notes, categories] = await Promise.all([
+    loadPosts(locale),
+    loadNotes(locale),
+    getCategories(locale),
+  ])
+  const categoryName = new Map(categories.map((item) => [item.slug, item.name]))
+
+  const entries: TimelineEntry[] = [
+    ...posts.map((post) => ({
+      id: `post-${post.category}-${post.slug}`,
+      type: 'post' as const,
+      title: post.title,
+      href: `/posts/${post.category}/${post.slug}`,
+      date: post.date,
+      meta: [categoryName.get(post.category) ?? post.category],
+    })),
+    ...notes.map((note) => ({
+      id: `note-${note.slug}`,
+      type: 'note' as const,
+      title: note.title,
+      href: `/notes/${note.slug}`,
+      date: note.date,
+      meta: [note.topic, note.mood, note.weather].filter(
+        (item): item is string => Boolean(item),
+      ),
+    })),
+    ...getSays().map((say) => ({
+      id: `say-${say.id}`,
+      type: 'say' as const,
+      title: say.content.replace(/\s+/g, ' ').trim(),
+      date: say.date,
+      meta: say.source ? [say.source] : [],
+    })),
+  ]
+
+  return entries.sort(byDateDesc)
+})
 
 /** 所有博客路由的静态参数组合（含非默认语言的回退内容）。 */
 export const getAllRouteParams = async () => {

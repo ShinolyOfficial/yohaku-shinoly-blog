@@ -169,6 +169,138 @@ export interface TagInfo {
   categories: string[]
 }
 
+/* ---------- 手记 notes ---------- */
+
+export interface NoteFrontmatter {
+  title: string
+  /** 默认取文件名 */
+  slug?: string
+  /** ISO 日期 */
+  date: string
+  updated?: string
+  /** 心情 / 天气，展示在列表与详情元信息里 */
+  mood?: string
+  weather?: string
+  /** 收束的主题，例如「写作」 */
+  topic?: string
+  cover?: string
+  summary?: string
+  /** 标记为「值得回看」，列表与时间线上加书签 */
+  bookmark?: boolean
+  draft?: boolean
+}
+
+export interface NoteMeta {
+  slug: string
+  /** 展示用编号（按时间正序生成，如 001） */
+  nid: string
+  title: string
+  date: string
+  updated: string
+  summary: string
+  cover?: string
+  mood?: string
+  weather?: string
+  topic?: string
+  bookmark: boolean
+  locale: string
+}
+
+export interface Note extends NoteMeta {
+  markdown: string
+  html: string
+  headings: TocHeading[]
+}
+
+/* ---------- 一言 says ---------- */
+
+export interface SayItem {
+  id: string
+  /** ISO 日期 */
+  date: string
+  /** 纯文本；换行用 \n */
+  content: string
+  /** public/ 下的图片路径 */
+  images?: string[]
+  /** 出处 / 地点等附加说明 */
+  source?: string
+}
+
+/* ---------- 项目 projects ---------- */
+
+export interface ProjectFrontmatter {
+  name: string
+  /** 默认取文件名 */
+  slug?: string
+  /** ISO 日期 */
+  date: string
+  /** 进行中 / 已完成 / 归档 */
+  status?: string
+  /** 线上地址 */
+  url?: string
+  /** 源码地址 */
+  repo?: string
+  tags?: string[]
+  /** 列表页的一句话说明，缺省从正文首段截取 */
+  description?: string
+  order?: number
+  draft?: boolean
+}
+
+export interface ProjectMeta {
+  slug: string
+  name: string
+  date: string
+  status?: string
+  url?: string
+  repo?: string
+  tags: string[]
+  description: string
+  order: number
+  locale: string
+}
+
+export interface Project extends ProjectMeta {
+  markdown: string
+  html: string
+  headings: TocHeading[]
+}
+
+/* ---------- 友链 friends ---------- */
+
+export interface FriendLink {
+  name: string
+  href: string
+  description?: string
+  avatar?: string
+}
+
+export interface FriendGroup {
+  name: string
+  description?: string
+  links: FriendLink[]
+}
+
+export interface FriendsConfig {
+  /** 友链申请说明（Markdown），可省 */
+  apply?: string
+  groups: FriendGroup[]
+}
+
+/* ---------- 时间线 ---------- */
+
+export type TimelineEntryType = 'post' | 'note' | 'say'
+
+export interface TimelineEntry {
+  id: string
+  type: TimelineEntryType
+  title: string
+  /** 站内绝对路径（不含语言前缀）；一言没有详情页，缺省 */
+  href?: string
+  date: string
+  meta?: string[]
+}
+
 export interface Paginated<T> {
   data: T[]
   total: number
