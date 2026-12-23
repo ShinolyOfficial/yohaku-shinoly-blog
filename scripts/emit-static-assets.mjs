@@ -1,47 +1,57 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 /**
  * 静态导出后的收尾：
- * 1. 生成根路径 /index.html —— 默认语言的入口跳转页（静态托管下不依赖 middleware）
+ * 1. 默认语言（zh）不带前缀：把 `out/zh/` 整棵树挪到 `out/` 根目录
  * 2. 写入 .nojekyll（GitHub Pages 直接托管时保留 _next 目录）
  * 3. 校验 feed / sitemap / robots / llms.txt 是否已在构建期产出
  */
 
 const DEFAULT_LOCALE = 'zh'
 const OUT_DIR = path.resolve(import.meta.dirname, '../apps/web/out')
+const DEFAULT_LOCALE_DIR = path.join(OUT_DIR, DEFAULT_LOCALE)
 
-const redirectPage = (locale) => `<!doctype html>
-<html lang="${locale}">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Redirecting…</title>
-    <link rel="canonical" href="/${locale}/" />
-    <meta name="robots" content="noindex" />
-    <meta http-equiv="refresh" content="0; url=/${locale}/" />
-    <script>location.replace('/${locale}/' + location.search + location.hash)</script>
-    <style>
-      html { font-family: system-ui, sans-serif; }
-      body { display: grid; place-items: center; min-height: 100vh; margin: 0; }
-      a { color: #3f7d6f; }
-    </style>
-  </head>
-  <body>
-    <p>Redirecting to <a href="/${locale}/">/${locale}/</a>…</p>
-  </body>
-</html>
-`
+const exists = async (target) => {
+  try {
+    await stat(target)
+    return true
+  } catch {
+    return false
+  }
+}
 
 const required = ['feed.xml', 'sitemap.xml', 'robots.txt', 'llms.txt']
 
 await mkdir(OUT_DIR, { recursive: true })
-await writeFile(path.join(OUT_DIR, 'index.html'), redirectPage(DEFAULT_LOCALE))
+
+if (await exists(DEFAULT_LOCALE_DIR)) {
+  // 覆盖同名文件（例如 index.html、404.html），其余文件原样并入
+  await cp(DEFAULT_LOCALE_DIR, OUT_DIR, { recursive: true, force: true })
+  await rm(DEFAULT_LOCALE_DIR, { recursive: true, force: true })
+  console.log(`✓ 默认语言产物已上提：out/${DEFAULT_LOCALE}/ → out/`)
+} else {
+  throw new Error(`缺少默认语言产物：out/${DEFAULT_LOCALE}/`)
+}
+
 await writeFile(path.join(OUT_DIR, '.nojekyll'), '')
+
+// 技能的「查看原始 Markdown」直链：把 content/skills/*.md 复制成
+// out/skills/<slug>/SKILL.md，静态托管下就是一个普通文件。
+const SKILLS_SRC = path.resolve(import.meta.dirname, '../content/skills')
+if (await exists(SKILLS_SRC)) {
+  for (const name of await readdir(SKILLS_SRC)) {
+    if (!name.endsWith('.md')) continue
+    const raw = await readFile(path.join(SKILLS_SRC, name), 'utf8')
+    const slug = raw.match(/^slug:\s*(.+)$/m)?.[1]?.trim() ?? name.replace(/\.md$/, '')
+    const target = path.join(OUT_DIR, 'skills', slug, 'SKILL.md')
+    await mkdir(path.dirname(target), { recursive: true })
+    await writeFile(target, raw)
+  }
+}
 
 for (const file of required) {
   await readFile(path.join(OUT_DIR, file))
 }
 
-console.log(`✓ 根跳转页 → /${DEFAULT_LOCALE}/`)
 console.log(`✓ 构建期产物已就位：${required.join(', ')}`)

@@ -3,7 +3,7 @@ import '../../styles/index.css'
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import { NextIntlClientProvider } from 'next-intl'
-import { getMessages, setRequestLocale } from 'next-intl/server'
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 import type { PropsWithChildren } from 'react'
 
 import { SiteFooter } from '~/components/layout/SiteFooter'
@@ -18,6 +18,7 @@ import {
   getPages,
   getThemeConfig,
 } from '~/lib/content/loader'
+import { sitePath } from '~/lib/route'
 
 export const dynamicParams = false
 
@@ -54,7 +55,7 @@ export const generateMetadata = async ({
     alternates: {
       types: { 'application/rss+xml': '/feed.xml' },
       languages: Object.fromEntries(
-        locales.map((item) => [htmlLangOf(item), `/${item}/`]),
+        locales.map((item) => [htmlLangOf(item), sitePath(item)]),
       ),
     },
     openGraph: {
@@ -89,6 +90,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale)
 
   const messages = await getMessages()
+  const t = await getTranslations({ locale, namespace: 'common' })
   const site = getSiteConfig(locale)
   const theme = getThemeConfig(locale)
   const pages = await getPages(locale)
@@ -122,6 +124,7 @@ export default async function LocaleLayout({
               (item, index, list) =>
                 list.findIndex((other) => other.href === item.href) === index,
             )}
+            searchLabel={t('search_title')}
             siteTitle={site.title}
           />
           <div className="min-h-[60vh]">{children}</div>

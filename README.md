@@ -32,13 +32,15 @@ content/                  # 唯一内容源
   categories.json         # 分类元信息（slug / 名称 / 描述 / 排序）
   friends.json            # 友链：按分组组织
   says.json               # 一言：短句数组
+  thinking.json           # 思考：短片段数组
+  skills/*.md             # 技能：写给 AI 的说明（含 frontmatter）
   posts/*.md              # 文章：Markdown + frontmatter
   notes/*.md              # 手记：Markdown + frontmatter
   projects/*.md           # 项目：Markdown + frontmatter
   pages/*.md              # 独立页面（/about、/colophon …）
 apps/web/                 # Next.js App Router（output: 'export'）
   src/lib/content/        # 内容加载 + 构建期 Markdown 渲染
-  src/app/[locale]/       # 所有页面（语言前缀显式存在）
+  src/app/[locale]/       # 所有页面（构建期 5 份，默认语言那份提到根目录）
   src/app/*/route.ts      # feed.xml / sitemap.xml / robots.txt / llms.txt
   scripts/admin/          # 本地写作后台（只在本地跑，不进构建产物）
   public/fonts/           # 自托管字体（Yohaku Sans / MiSans / KoPub）
@@ -123,6 +125,37 @@ draft: true                    # 可选，构建时跳过
 
 列表按时间倒序，客户端「加载更多」每次追加 5 条；时间线里以纯文本条目出现（无详情页）。
 
+### 思考 `content/thinking.json`
+
+```jsonc
+[
+  {
+    "id": "2026-12-21-1",                 // 唯一，同时作为页面内的锚点
+    "date": "2026-12-21T22:41:00+08:00",
+    "content": "Markdown 正文，可以分段、加粗、放链接",  // 构建期渲染成 HTML
+    "images": ["/images/covers/x.svg"],    // 可选
+    "tags": ["写作"]                        // 可选，显示在时间旁边
+  }
+]
+```
+
+列表按时间倒序，客户端「加载更多」每次追加 10 条。原站的发布框、点赞、评论都随登录一起去掉了，
+这里只剩阅读；思考不翻译，5 种语言共用同一份内容。
+
+### 技能 `content/skills/<file>.md`
+
+```yaml
+---
+name: 改稿搭子            # 必填，详情页标题
+slug: writing-review     # 可选，默认取文件名；路由为 /<locale>/skills/<slug>/
+description: 一句话说明    # 可选
+order: 1                 # 可选，列表排序
+---
+```
+
+正文就是提示词本身：详情页有「复制提示词」按钮，并直链 `/skills/<slug>/SKILL.md`
+（构建收尾时从 `content/skills/` 复制到产物里）。技能同样不翻译。
+
 ### 项目 `content/projects/<file>.md`
 
 ```yaml
@@ -173,8 +206,9 @@ order: 1                   # 可选，列表排序（小在前）
 
 ### 多语言
 
-- 所有语言都带显式前缀：`/zh/`、`/zh-TW/`、`/en/`、`/ja/`、`/ko/`
-- 根路径 `/` 由构建期生成的 `out/index.html` 跳到默认语言（`zh`），不依赖 middleware
+- 默认语言（`zh`）不带前缀：`/`、`/posts/`；其余四种语言带前缀：`/zh-TW/`、`/en/`、`/ja/`、`/ko/`
+- 构建时 5 种语言都产在 `out/zh/`、`out/en/` …；收尾脚本把 `out/zh/` 整棵树提到 `out/`
+  根目录并删掉 `out/zh/`，因此产物里默认语言就在根路径，不需要 middleware 或跳转页
 - 内容回退：默认语言放 `content/posts/*.md`，某语言的译文放 `content/posts/<locale>/*.md`，
   文件名相同的会覆盖默认语言版本；没有译文的文章回落到默认语言。`notes/`、`projects/`
   用同一套规则
@@ -246,11 +280,12 @@ pnpm preview      # 3. 本地看构建结果（http://localhost:4173）
 | 项 | 处理 |
 | --- | --- |
 | 导出方式 | `output: 'export'`，产物 `apps/web/out/` |
-| middleware | 删除，改为 `localePrefix: 'always'` + 根跳转页 |
+| middleware | 删除；默认语言无前缀，靠收尾脚本把 `out/zh/` 提到根目录 |
 | 运行时 OG 路由 | 删除（见「剩余待办」） |
 | webhook / server action / healthz / 反代 | 全部移除 |
 | 动态路由 | 每个 `[param]` 都有 `generateStaticParams`，并设 `dynamicParams = false` |
 | 列表分页 / 排序 / 筛选 | 客户端完成，数据构建期注入 |
+| 搜索 | 构建期生成索引随搜索页注入，客户端匹配；搜索页 `noindex` |
 | RSS / sitemap / robots / llms.txt | 构建期由 `route.ts`（`force-static`）产出 |
 | next/image | `images.unoptimized: true` |
 | 字体 / 图标 / 脚本 | 全部自托管，产物无外部资源请求（评论模块除外） |
@@ -288,9 +323,9 @@ pnpm preview      # 3. 本地看构建结果（http://localhost:4173）
 - **构建期 OG 图**：运行时 OG 路由已删除，目前只用文章封面 / 站点元信息做 `og:image`。
   要做每篇独立的 OG 图，需要引入 satori + 一款 TTF/OTF 中文字体（仓库里现在只有 woff2），
   再在构建期输出 PNG。
-- **搜索**：还没有构建期索引与客户端搜索面板。
 - **后台增强**：写作后台只做本地写文件，没有版本对比、批量发布与草稿预览站点；
-  分类 / 主题 / 评论配置目前仍手改 JSON。
+  思考 / 技能 / 分类 / 主题 / 评论配置目前仍手改 JSON 或 Markdown。
 - **评论后端**：前端已支持 giscus / twikoo 切换，但 Twikoo 的服务端函数需要自备部署。
-- **思考 / 技能 / 回忆等源站页面**：暂无对应内容源，未迁移。
+- **回忆（照片）与 `/thinking/<id>` 单条详情**：源站有，这里没有对应内容源，未迁移；
+  思考条目只有 `#id` 锚点。
 - **旧站数据导入脚本**：映射表已写进本文，脚本尚未落地。

@@ -287,6 +287,65 @@ export interface FriendsConfig {
   groups: FriendGroup[]
 }
 
+/* ---------- 思考 thinking ---------- */
+
+export interface ThinkingItem {
+  id: string
+  /** ISO 日期 */
+  date: string
+  /** Markdown 正文 */
+  content: string
+  /** public/ 下的图片路径 */
+  images?: string[]
+  tags?: string[]
+}
+
+export interface ThinkingEntry extends ThinkingItem {
+  /** 构建期渲染好的 HTML */
+  html: string
+}
+
+/* ---------- 技能 skills ---------- */
+
+export interface SkillFrontmatter {
+  name: string
+  /** 默认取文件名 */
+  slug?: string
+  description?: string
+  order?: number
+  draft?: boolean
+}
+
+export interface SkillMeta {
+  slug: string
+  name: string
+  description?: string
+  order: number
+}
+
+export interface Skill extends SkillMeta {
+  /** 原始 Markdown，供「复制提示词」使用 */
+  markdown: string
+  html: string
+  headings: TocHeading[]
+}
+
+/* ---------- 搜索 ---------- */
+
+export type SearchDocType = 'post' | 'note' | 'page'
+
+export interface SearchDoc {
+  id: string
+  type: SearchDocType
+  title: string
+  /** 文章显示分类名；手记 / 页面由前端按类型取文案 */
+  subtitle?: string
+  /** 站内路径（不含语言前缀） */
+  href: string
+  /** 纯文本正文，供客户端匹配与摘要 */
+  text: string
+}
+
 /* ---------- 时间线 ---------- */
 
 export type TimelineEntryType = 'post' | 'note' | 'say'

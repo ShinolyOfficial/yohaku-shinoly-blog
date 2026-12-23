@@ -1,11 +1,10 @@
 'use client'
 
 import { useLocale } from 'next-intl'
-import { useTransition } from 'react'
 
-import { usePathname, useRouter } from '~/i18n/navigation'
+import { usePathname } from '~/i18n/navigation'
+import { defaultLocale, locales } from '~/i18n/config'
 import { clsxm } from '~/lib/cn'
-import { locales } from '~/i18n/config'
 
 const LABEL: Record<string, string> = {
   zh: '简体',
@@ -15,34 +14,37 @@ const LABEL: Record<string, string> = {
   ko: '한국어',
 }
 
-/** 语言切换：只改变前缀，路径其余部分不变（静态产物里每个前缀都是实体目录）。 */
+/**
+ * 语言切换：只改前缀，路径其余部分不变。
+ *
+ * 静态导出没有 middleware，next-intl 的 `Link` / `router` 在指定 `locale` 时
+ * 一律强制加前缀（默认语言会得到 `/zh/...`，线上并不存在），所以这里自己拼
+ * 目标路径、用普通 `<a>` 整页跳转——语言切换本来就极少发生。
+ */
 export const LocaleSwitcher = () => {
   const locale = useLocale()
   const pathname = usePathname()
-  const router = useRouter()
-  const [pending, startTransition] = useTransition()
 
   return (
-    <div className={clsxm('flex flex-wrap items-center gap-x-2', pending && 'opacity-60')}>
-      {locales.map((item) => (
-        <button
-          className={clsxm(
-            'transition-colors',
-            item === locale
-              ? 'text-neutral-9'
-              : 'hover:text-neutral-9',
-          )}
-          key={item}
-          type="button"
-          onClick={() => {
-            startTransition(() => {
-              router.replace(pathname, { locale: item })
-            })
-          }}
-        >
-          {LABEL[item] ?? item}
-        </button>
-      ))}
+    <div className="flex flex-wrap items-center gap-x-2">
+      {locales.map((item) => {
+        const href =
+          item === defaultLocale ? pathname : `/${item}${pathname}`
+
+        return (
+          <a
+            className={clsxm(
+              'transition-colors',
+              item === locale ? 'text-neutral-9' : 'hover:text-neutral-9',
+            )}
+            href={href}
+            hrefLang={item}
+            key={item}
+          >
+            {LABEL[item] ?? item}
+          </a>
+        )
+      })}
     </div>
   )
 }

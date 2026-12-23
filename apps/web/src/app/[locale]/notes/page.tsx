@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { WiderContainer } from '~/components/layout/Container'
 import { NoteListClient } from '~/components/modules/note/NoteListClient'
 import { getNoteList, getSiteConfig } from '~/lib/content/loader'
+import { pathPrefix } from '~/lib/route'
 
 export const generateMetadata = async ({
   params,
@@ -17,7 +18,7 @@ export const generateMetadata = async ({
   return {
     title: t('page_title_notes'),
     description: t('page_description_notes', { siteName: site.title }),
-    alternates: { canonical: `/${locale}/notes/` },
+    alternates: { canonical: `${pathPrefix(locale)}/notes/` },
   }
 }
 

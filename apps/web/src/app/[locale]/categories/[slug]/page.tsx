@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { WiderContainer } from '~/components/layout/Container'
 import { PostListClient } from '~/components/modules/post/PostListClient'
 import { locales } from '~/i18n/config'
+import { pathPrefix } from '~/lib/route'
 import {
   getCategories,
   getCategory,
@@ -41,7 +42,7 @@ export const generateMetadata = async ({
   return {
     title: category.name,
     description: category.description ?? t('page_description_categories', { siteName: site.title }),
-    alternates: { canonical: `/${locale}/categories/${slug}/` },
+    alternates: { canonical: `${pathPrefix(locale)}/categories/${slug}/` },
   }
 }
 

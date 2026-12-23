@@ -6,7 +6,10 @@
       "name": "关于",
       "links": [
         { "name": "关于本站", "href": "/about" },
-        { "name": "这个站点是怎么构建的", "href": "/colophon" }
+        { "name": "这个站点是怎么构建的", "href": "/colophon" },
+        { "name": "支持这个站点", "href": "/support" },
+        { "name": "隐私", "href": "/privacy" },
+        { "name": "条款", "href": "/terms" }
       ]
     },
     {

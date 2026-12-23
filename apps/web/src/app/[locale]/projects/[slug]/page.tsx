@@ -7,7 +7,7 @@ import { Link } from '~/i18n/navigation'
 import { locales } from '~/i18n/config'
 import { getProject, getProjects } from '~/lib/content/loader'
 import { formatYearMonth, isoDayOf } from '~/lib/format'
-import { routes } from '~/lib/route'
+import { pathPrefix, routes } from '~/lib/route'
 
 export const dynamicParams = false
 
@@ -35,7 +35,7 @@ export const generateMetadata = async ({
   return {
     title: project.name,
     description: project.description,
-    alternates: { canonical: `/${locale}${routes.project(project.slug)}` },
+    alternates: { canonical: `${pathPrefix(locale)}${routes.project(project.slug)}` },
   }
 }
 

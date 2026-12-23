@@ -8,6 +8,7 @@ import { locales } from '~/i18n/config'
 import { getCommentsConfig, getPage, getPages } from '~/lib/content/loader'
 
 import { Comments } from '~/components/modules/comment/Comments'
+import { pathPrefix } from '~/lib/route'
 
 export const dynamicParams = false
 
@@ -36,7 +37,7 @@ export const generateMetadata = async ({
   return {
     title: page.title,
     description: page.description,
-    alternates: { canonical: `/${locale}/${slug}/` },
+    alternates: { canonical: `${pathPrefix(locale)}/${slug}/` },
   }
 }
 

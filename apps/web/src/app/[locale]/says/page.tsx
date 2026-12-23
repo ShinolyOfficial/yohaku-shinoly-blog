@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { WiderContainer } from '~/components/layout/Container'
 import { SayListClient } from '~/components/modules/say/SayListClient'
 import { getSays, getSiteConfig } from '~/lib/content/loader'
+import { pathPrefix } from '~/lib/route'
 
 export const generateMetadata = async ({
   params,
@@ -17,7 +18,7 @@ export const generateMetadata = async ({
   return {
     title: t('page_title_says'),
     description: t('page_description_says', { siteName: site.title }),
-    alternates: { canonical: `/${locale}/says/` },
+    alternates: { canonical: `${pathPrefix(locale)}/says/` },
   }
 }
 

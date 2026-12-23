@@ -2,11 +2,10 @@
   { "title": "Home", "href": "/" },
   { "title": "Writing", "href": "/posts" },
   { "title": "Notes", "href": "/notes" },
-  { "title": "Says", "href": "/says" },
+  { "title": "Thinking", "href": "/thinking" },
   { "title": "Timeline", "href": "/timeline" },
   { "title": "Projects", "href": "/projects" },
+  { "title": "Says", "href": "/says" },
   { "title": "Friends", "href": "/friends" },
-  { "title": "Archive", "href": "/archive" },
-  { "title": "Categories", "href": "/categories" },
-  { "title": "Tags", "href": "/tags" }
+  { "title": "Skills", "href": "/skills" }
 ]

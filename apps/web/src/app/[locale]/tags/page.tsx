@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { WiderContainer } from '~/components/layout/Container'
 import { Link } from '~/i18n/navigation'
 import { getSiteConfig, getTags } from '~/lib/content/loader'
-import { routes } from '~/lib/route'
+import { pathPrefix, routes } from '~/lib/route'
 
 export const generateMetadata = async ({
   params,
@@ -18,7 +18,7 @@ export const generateMetadata = async ({
   return {
     title: t('page_title_tags'),
     description: t('page_description_tags', { siteName: site.title }),
-    alternates: { canonical: `/${locale}/tags/` },
+    alternates: { canonical: `${pathPrefix(locale)}/tags/` },
   }
 }
 

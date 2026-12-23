@@ -4,7 +4,10 @@
       "name": "このサイト",
       "links": [
         { "name": "このサイトについて", "href": "/about" },
-        { "name": "このサイトの作り", "href": "/colophon" }
+        { "name": "このサイトの作り", "href": "/colophon" },
+        { "name": "このサイトを支援する", "href": "/support" },
+        { "name": "プライバシー", "href": "/privacy" },
+        { "name": "利用条件", "href": "/terms" }
       ]
     },
     {

@@ -15,7 +15,7 @@ import {
   getSiteConfig,
 } from '~/lib/content/loader'
 import { formatDate, isoDayOf } from '~/lib/format'
-import { routes } from '~/lib/route'
+import { pathPrefix, routes } from '~/lib/route'
 
 export const dynamicParams = false
 
@@ -43,13 +43,13 @@ export const generateMetadata = async ({
   if (!post) return {}
 
   const site = getSiteConfig(locale)
-  const url = `${site.url}/${locale}${routes.post(post)}`
+  const url = `${site.url}${pathPrefix(locale)}${routes.post(post)}`
 
   return {
     title: post.title,
     description: post.summary,
     keywords: post.keywords,
-    alternates: { canonical: `/${locale}${routes.post(post)}` },
+    alternates: { canonical: `${pathPrefix(locale)}${routes.post(post)}` },
     openGraph: {
       type: 'article',
       title: post.title,
@@ -102,7 +102,7 @@ export default async function PostDetailPage({
     wordCount: post.wordCount,
     articleSection: categoryInfo?.name ?? post.category,
     author: { '@type': 'Person', name: site.author.name },
-    mainEntityOfPage: `${site.url}/${locale}${routes.post(post)}`,
+    mainEntityOfPage: `${site.url}${pathPrefix(locale)}${routes.post(post)}`,
   }
 
   return (

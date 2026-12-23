@@ -73,9 +73,11 @@ const useHeaderScrollState = () => {
 export const SiteHeader = ({
   siteTitle,
   nav,
+  searchLabel,
 }: {
   siteTitle: string
   nav: NavItem[]
+  searchLabel: string
 }) => {
   const pathname = usePathname()
   const { scrolled, hidden } = useHeaderScrollState()
@@ -171,7 +173,14 @@ export const SiteHeader = ({
               })}
             </nav>
             <span aria-hidden className="paper-hairline ml-2 h-4 border-l" />
-            <ThemeToggle className="ml-2" />
+            <Link
+              aria-label={searchLabel}
+              className="ml-2 flex size-7 items-center justify-center rounded-full text-neutral-6 transition-colors hover:text-accent"
+              href="/search"
+            >
+              <i aria-hidden className="i-mingcute-search-line size-4" />
+            </Link>
+            <ThemeToggle className="ml-1" />
           </div>
         </div>
       </header>
@@ -250,9 +259,18 @@ export const SiteHeader = ({
         </nav>
         <div className="mt-4 flex items-center justify-between">
           <ThemeToggle />
-          <a className="text-label-12 text-neutral-6" href="/feed.xml">
-            RSS
-          </a>
+          <div className="flex items-center gap-4">
+            <Link
+              className="text-label-12 text-neutral-6"
+              href="/search"
+              onClick={closeMenu}
+            >
+              {searchLabel}
+            </Link>
+            <a className="text-label-12 text-neutral-6" href="/feed.xml">
+              RSS
+            </a>
+          </div>
         </div>
       </div>
     </>

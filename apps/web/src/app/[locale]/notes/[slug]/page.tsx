@@ -13,7 +13,7 @@ import {
   getSiteConfig,
 } from '~/lib/content/loader'
 import { formatDate, isoDayOf } from '~/lib/format'
-import { routes } from '~/lib/route'
+import { pathPrefix, routes } from '~/lib/route'
 
 export const dynamicParams = false
 
@@ -36,12 +36,12 @@ export const generateMetadata = async ({
   if (!note) return {}
 
   const site = getSiteConfig(locale)
-  const url = `${site.url}/${locale}${routes.note(note.slug)}`
+  const url = `${site.url}${pathPrefix(locale)}${routes.note(note.slug)}`
 
   return {
     title: note.title,
     description: note.summary,
-    alternates: { canonical: `/${locale}${routes.note(note.slug)}` },
+    alternates: { canonical: `${pathPrefix(locale)}${routes.note(note.slug)}` },
     openGraph: {
       type: 'article',
       title: note.title,

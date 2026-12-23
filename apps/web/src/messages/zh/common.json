@@ -401,5 +401,14 @@
   "projects_count": "{count} 个项目",
   "projects_empty": "还没有项目。",
   "projects_visit": "访问",
-  "projects_source": "源码"
+  "projects_source": "源码",
+  "page_description_skills": "{siteName} 的 AI 技能，说明可直接复制成提示词使用。",
+  "page_title_skills": "技能",
+  "search_hint": "输入关键词，回车打开第一条。",
+  "skills_copied": "已复制",
+  "skills_copy": "复制提示词",
+  "skills_empty": "还没有技能。",
+  "skills_raw": "查看原始 Markdown",
+  "skills_subtitle": "写给 AI 的说明，也能当自己的检查清单。",
+  "thinking_empty": "还没有思考。"
 }

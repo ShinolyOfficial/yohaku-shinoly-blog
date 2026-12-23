@@ -381,5 +381,14 @@
   "projects_count": "{count} projects",
   "projects_empty": "No projects yet.",
   "projects_visit": "Visit",
-  "projects_source": "Source"
+  "projects_source": "Source",
+  "page_description_skills": "AI skills from {siteName}, written to be copied straight into a prompt.",
+  "page_title_skills": "Skills",
+  "search_hint": "Type a keyword, press Enter to open the first result.",
+  "skills_copied": "Copied",
+  "skills_copy": "Copy prompt",
+  "skills_empty": "No skills yet.",
+  "skills_raw": "View raw Markdown",
+  "skills_subtitle": "Instructions written for an AI, usable as my own checklist.",
+  "thinking_empty": "Nothing here yet."
 }

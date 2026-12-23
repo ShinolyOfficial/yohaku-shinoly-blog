@@ -4,7 +4,10 @@
       "name": "關於",
       "links": [
         { "name": "關於本站", "href": "/about" },
-        { "name": "這個站是怎麼構建的", "href": "/colophon" }
+        { "name": "這個站是怎麼構建的", "href": "/colophon" },
+        { "name": "支持這個網站", "href": "/support" },
+        { "name": "隱私權", "href": "/privacy" },
+        { "name": "條款", "href": "/terms" }
       ]
     },
     {

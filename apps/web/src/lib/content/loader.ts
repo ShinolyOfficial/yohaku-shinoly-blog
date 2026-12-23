@@ -31,8 +31,12 @@ import type {
   ProjectMeta,
   SayItem,
   SiteConfig,
+  Skill,
+  SkillFrontmatter,
   TagInfo,
   ThemeConfig,
+  ThinkingEntry,
+  ThinkingItem,
   TimelineEntry,
 } from './types'
 
@@ -449,6 +453,60 @@ export const getProject = async (
   slug: string,
 ): Promise<Project | undefined> =>
   (await loadProjects(locale)).find((project) => project.slug === slug)
+
+/* ---------- 思考 ---------- */
+
+/** 思考是短片段，不区分语言，正文构建期就渲染成 HTML 交给客户端列表。 */
+const loadThinking = cache(async (): Promise<ThinkingEntry[]> => {
+  const items = readJson<ThinkingItem[]>('thinking.json', [])
+  const entries = await Promise.all(
+    items
+      .filter((item) => item.id && item.content)
+      .map(async (item) => ({
+        ...item,
+        html: (await renderMarkdown(item.content)).html,
+      })),
+  )
+
+  return entries.sort(byDateDesc)
+})
+
+export const getThinking = () => loadThinking()
+
+/* ---------- 技能 ---------- */
+
+const buildSkill = async (file: { name: string; full: string }): Promise<Skill | null> => {
+  const raw = readFileSync(file.full, 'utf8')
+  const { data, content } = parseFrontmatter(raw)
+  const frontmatter = data as unknown as SkillFrontmatter
+  if (!isPublished(frontmatter) || !frontmatter.name) return null
+  const { html, headings } = await renderMarkdown(content)
+
+  return {
+    slug: frontmatter.slug ?? slugOf(file.name),
+    name: frontmatter.name,
+    description: frontmatter.description,
+    order: frontmatter.order ?? Number.MAX_SAFE_INTEGER,
+    markdown: content,
+    html,
+    headings,
+  }
+}
+
+/** 技能不翻译：同一份 Markdown 在 5 种语言下内容一致。 */
+const loadSkills = cache(async (): Promise<Skill[]> => {
+  const files = readMarkdownFiles(path.join(CONTENT_DIR, 'skills'))
+  const skills = await Promise.all(files.map((file) => buildSkill(file)))
+
+  return skills
+    .filter((skill): skill is Skill => Boolean(skill))
+    .sort((a, b) => (a.order === b.order ? a.name.localeCompare(b.name) : a.order - b.order))
+})
+
+export const getSkills = () => loadSkills()
+
+export const getSkill = async (slug: string): Promise<Skill | undefined> =>
+  (await loadSkills()).find((skill) => skill.slug === slug)
 
 /* ---------- 友链 ---------- */
 

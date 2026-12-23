@@ -9,6 +9,7 @@ import {
 import { clsxm } from '~/lib/cn'
 import { getFriends, getSiteConfig } from '~/lib/content/loader'
 import { renderMarkdown } from '~/lib/content/markdown'
+import { pathPrefix } from '~/lib/route'
 
 export const generateMetadata = async ({
   params,
@@ -22,7 +23,7 @@ export const generateMetadata = async ({
   return {
     title: t('page_title_friends'),
     description: t('page_description_friends', { siteName: site.title }),
-    alternates: { canonical: `/${locale}/friends/` },
+    alternates: { canonical: `${pathPrefix(locale)}/friends/` },
   }
 }
 

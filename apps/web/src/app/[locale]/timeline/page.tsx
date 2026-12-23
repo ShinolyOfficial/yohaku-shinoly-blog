@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { NormalContainer } from '~/components/layout/Container'
 import { TimelineClient } from '~/components/modules/timeline/TimelineClient'
 import { getSiteConfig, getTimeline } from '~/lib/content/loader'
+import { pathPrefix } from '~/lib/route'
 
 export const generateMetadata = async ({
   params,
@@ -17,7 +18,7 @@ export const generateMetadata = async ({
   return {
     title: t('page_title_timeline'),
     description: t('page_description_timeline', { siteName: site.title }),
-    alternates: { canonical: `/${locale}/timeline/` },
+    alternates: { canonical: `${pathPrefix(locale)}/timeline/` },
   }
 }
 

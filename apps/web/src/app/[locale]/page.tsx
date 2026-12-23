@@ -5,7 +5,7 @@ import { Hero } from '~/components/modules/home/Hero'
 import { RecentWriting } from '~/components/modules/home/RecentWriting'
 import { Link } from '~/i18n/navigation'
 import { getCategories, getPosts, getSiteConfig, getTags } from '~/lib/content/loader'
-import { routes } from '~/lib/route'
+import { pathPrefix, routes } from '~/lib/route'
 
 export const generateMetadata = async ({
   params,
@@ -17,10 +17,10 @@ export const generateMetadata = async ({
 
   return {
     alternates: {
-      canonical: `/${locale}/`,
+      canonical: `${pathPrefix(locale)}/`,
     },
     openGraph: {
-      url: `/${locale}/`,
+      url: `${pathPrefix(locale)}/`,
       title: site.title,
       description: site.description,
     },
@@ -49,7 +49,7 @@ export default async function HomePage({
     '@type': 'Blog',
     name: site.title,
     description: site.description,
-    url: `${site.url}/${locale}/`,
+    url: `${site.url}${pathPrefix(locale)}/`,
     author: { '@type': 'Person', name: site.author.name },
     inLanguage: locale,
   }

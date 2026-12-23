@@ -1,4 +1,4 @@
-import { locales } from '~/i18n/config'
+import { defaultLocale, locales } from '~/i18n/config'
 import {
   getCategories,
   getNotes,
@@ -7,9 +7,11 @@ import {
   getProjects,
   getSays,
   getSiteConfig,
+  getSkills,
   getTags,
+  getThinking,
 } from '~/lib/content/loader'
-import { routes } from '~/lib/route'
+import { pathPrefix, routes } from '~/lib/route'
 
 export const dynamic = 'force-static'
 
@@ -35,31 +37,46 @@ export const GET = async () => {
     const tags = await getTags(locale)
     const notes = await getNotes(locale)
     const projects = await getProjects(locale)
+    const thinking = await getThinking()
+    const skills = await getSkills()
     const latest = posts[0]?.updated ?? new Date().toISOString()
 
     entries.push(
-      { path: `/${locale}/`, lastModified: latest, priority: 1 },
-      { path: `/${locale}/posts/`, lastModified: latest, priority: 0.9 },
-      { path: `/${locale}/notes/`, lastModified: notes[0]?.updated ?? latest, priority: 0.7 },
-      { path: `/${locale}/says/`, lastModified: getSays()[0]?.date ?? latest, priority: 0.6 },
-      { path: `/${locale}/timeline/`, lastModified: latest, priority: 0.6 },
-      { path: `/${locale}/projects/`, lastModified: projects[0]?.date ?? latest, priority: 0.6 },
-      { path: `/${locale}/friends/`, lastModified: latest, priority: 0.5 },
-      { path: `/${locale}/archive/`, lastModified: latest, priority: 0.5 },
-      { path: `/${locale}/categories/`, lastModified: latest, priority: 0.6 },
-      { path: `/${locale}/tags/`, lastModified: latest, priority: 0.6 },
+      { path: `${pathPrefix(locale)}/`, lastModified: latest, priority: 1 },
+      { path: `${pathPrefix(locale)}/posts/`, lastModified: latest, priority: 0.9 },
+      { path: `${pathPrefix(locale)}/notes/`, lastModified: notes[0]?.updated ?? latest, priority: 0.7 },
+      { path: `${pathPrefix(locale)}/says/`, lastModified: getSays()[0]?.date ?? latest, priority: 0.6 },
+      { path: `${pathPrefix(locale)}/timeline/`, lastModified: latest, priority: 0.6 },
+      { path: `${pathPrefix(locale)}/projects/`, lastModified: projects[0]?.date ?? latest, priority: 0.6 },
+      { path: `${pathPrefix(locale)}/friends/`, lastModified: latest, priority: 0.5 },
+      { path: `${pathPrefix(locale)}/archive/`, lastModified: latest, priority: 0.5 },
+      { path: `${pathPrefix(locale)}/categories/`, lastModified: latest, priority: 0.6 },
+      { path: `${pathPrefix(locale)}/tags/`, lastModified: latest, priority: 0.6 },
+      { path: `${pathPrefix(locale)}/thinking/`, lastModified: thinking[0]?.date ?? latest, priority: 0.6 },
+      { path: `${pathPrefix(locale)}/skills/`, lastModified: latest, priority: 0.5 },
     )
+
+    // 技能内容不随语言变化，只在默认语言下进 sitemap
+    if (locale === defaultLocale) {
+      for (const skill of skills) {
+        entries.push({
+          path: `${routes.skill(skill.slug)}/`,
+          lastModified: latest,
+          priority: 0.4,
+        })
+      }
+    }
 
     for (const note of notes) {
       entries.push({
-        path: `/${locale}${routes.note(note.slug)}/`,
+        path: `${pathPrefix(locale)}${routes.note(note.slug)}/`,
         lastModified: note.updated,
         priority: 0.7,
       })
     }
     for (const project of projects) {
       entries.push({
-        path: `/${locale}${routes.project(project.slug)}/`,
+        path: `${pathPrefix(locale)}${routes.project(project.slug)}/`,
         lastModified: project.date,
         priority: 0.5,
       })
@@ -67,28 +84,28 @@ export const GET = async () => {
 
     for (const post of posts) {
       entries.push({
-        path: `/${locale}${routes.post(post)}/`,
+        path: `${pathPrefix(locale)}${routes.post(post)}/`,
         lastModified: post.updated,
         priority: 0.8,
       })
     }
     for (const page of pages) {
       entries.push({
-        path: `/${locale}/${page.slug}/`,
+        path: `${pathPrefix(locale)}/${page.slug}/`,
         lastModified: page.updated ?? latest,
         priority: 0.5,
       })
     }
     for (const category of categories) {
       entries.push({
-        path: `/${locale}/categories/${category.slug}/`,
+        path: `${pathPrefix(locale)}/categories/${category.slug}/`,
         lastModified: latest,
         priority: 0.5,
       })
     }
     for (const tag of tags) {
       entries.push({
-        path: `/${locale}/tags/${encodeURIComponent(tag.name)}/`,
+        path: `${pathPrefix(locale)}/tags/${encodeURIComponent(tag.name)}/`,
         lastModified: latest,
         priority: 0.3,
       })

@@ -385,5 +385,14 @@
   "projects_count": "프로젝트 {count}개",
   "projects_empty": "아직 프로젝트가 없습니다.",
   "projects_visit": "열기",
-  "projects_source": "소스"
+  "projects_source": "소스",
+  "page_description_skills": "{siteName}의 AI 스킬입니다. 프롬프트로 그대로 복사해 쓸 수 있습니다.",
+  "page_title_skills": "스킬",
+  "search_hint": "키워드를 입력하고 Enter 키로 첫 결과를 엽니다.",
+  "skills_copied": "복사됨",
+  "skills_copy": "프롬프트 복사",
+  "skills_empty": "아직 스킬이 없습니다.",
+  "skills_raw": "원본 Markdown 보기",
+  "skills_subtitle": "AI를 위해 쓴 설명은 제 체크리스트로도 씁니다.",
+  "thinking_empty": "아직 생각이 없습니다."
 }

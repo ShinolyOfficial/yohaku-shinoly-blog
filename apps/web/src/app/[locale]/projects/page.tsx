@@ -6,7 +6,7 @@ import { Link } from '~/i18n/navigation'
 import { getProjectList, getSiteConfig } from '~/lib/content/loader'
 import type { ProjectMeta } from '~/lib/content/types'
 import { formatYearMonth } from '~/lib/format'
-import { routes } from '~/lib/route'
+import { pathPrefix, routes } from '~/lib/route'
 
 export const generateMetadata = async ({
   params,
@@ -20,7 +20,7 @@ export const generateMetadata = async ({
   return {
     title: t('page_title_projects'),
     description: t('page_description_projects', { siteName: site.title }),
-    alternates: { canonical: `/${locale}/projects/` },
+    alternates: { canonical: `${pathPrefix(locale)}/projects/` },
   }
 }
 

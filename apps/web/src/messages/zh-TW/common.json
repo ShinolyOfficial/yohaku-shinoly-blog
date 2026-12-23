@@ -401,5 +401,14 @@
   "projects_count": "{count} 個專案",
   "projects_empty": "還沒有專案。",
   "projects_visit": "造訪",
-  "projects_source": "原始碼"
+  "projects_source": "原始碼",
+  "page_description_skills": "{siteName} 的 AI 技能，說明可直接複製成提示詞使用。",
+  "page_title_skills": "技能",
+  "search_hint": "輸入關鍵詞，Enter 開啟第一筆。",
+  "skills_copied": "已複製",
+  "skills_copy": "複製提示詞",
+  "skills_empty": "還沒有技能。",
+  "skills_raw": "查看原始 Markdown",
+  "skills_subtitle": "寫給 AI 的說明，也能當自己的檢查清單。",
+  "thinking_empty": "還沒有思考。"
 }

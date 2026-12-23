@@ -384,5 +384,14 @@
   "projects_count": "{count} 件のプロジェクト",
   "projects_empty": "まだプロジェクトがありません。",
   "projects_visit": "開く",
-  "projects_source": "ソース"
+  "projects_source": "ソース",
+  "page_description_skills": "{siteName} の AI スキル。プロンプトとしてそのままコピーできます。",
+  "page_title_skills": "スキル",
+  "search_hint": "キーワードを入力し、Enter で最初の結果を開きます。",
+  "skills_copied": "コピーしました",
+  "skills_copy": "プロンプトをコピー",
+  "skills_empty": "まだスキルはありません。",
+  "skills_raw": "元の Markdown を見る",
+  "skills_subtitle": "AI 向けに書いた説明は、自分のチェックリストにもなります。",
+  "thinking_empty": "まだ思考はありません。"
 }

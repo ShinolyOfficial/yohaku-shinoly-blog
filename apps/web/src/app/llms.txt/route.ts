@@ -1,6 +1,6 @@
 import { defaultLocale } from '~/i18n/config'
 import { getPages, getPosts, getSiteConfig } from '~/lib/content/loader'
-import { routes } from '~/lib/route'
+import { pathPrefix, routes } from '~/lib/route'
 
 export const dynamic = 'force-static'
 
@@ -24,7 +24,10 @@ export const GET = async () => {
 ## Pages
 
 ${pages
-  .map((page) => `- [${page.title}](${site.url}/${defaultLocale}/${page.slug}/)`)
+  .map(
+    (page) =>
+      `- [${page.title}](${site.url}${pathPrefix(defaultLocale)}/${page.slug}/)`,
+  )
   .join('\n')}
 
 ## Posts
@@ -32,7 +35,7 @@ ${pages
 ${posts
   .map(
     (post) =>
-      `- [${post.title}](${site.url}/${defaultLocale}${routes.post(post)}): ${post.summary}`,
+      `- [${post.title}](${site.url}${pathPrefix(defaultLocale)}${routes.post(post)}): ${post.summary}`,
   )
   .join('\n')}
 `
