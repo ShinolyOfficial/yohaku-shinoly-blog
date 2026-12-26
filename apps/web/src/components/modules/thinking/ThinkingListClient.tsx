@@ -97,11 +97,16 @@ export const ThinkingListClient = ({
               />
 
               {item.images && item.images.length > 0 && (
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                <div
+                  className={clsxm(
+                    'mt-3 grid gap-2',
+                    item.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1',
+                  )}
+                >
                   {item.images.map((src) => (
                     <img
                       alt=""
-                      className="w-full rounded object-cover"
+                      className="max-h-[420px] w-full rounded object-cover"
                       key={src}
                       loading="lazy"
                       src={src}

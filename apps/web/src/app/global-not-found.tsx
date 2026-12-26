@@ -2,7 +2,6 @@ import '../styles/index.css'
 
 import type { Metadata } from 'next'
 
-import { defaultLocale } from '~/i18n/config'
 import zh from '~/messages/zh/common.json'
 
 export const metadata: Metadata = {
@@ -32,7 +31,7 @@ export default function GlobalNotFound() {
           </p>
           <a
             className="mt-8 text-label-12 text-accent yohaku-link--underline"
-            href={`/${defaultLocale}/`}
+            href="/"
           >
             {zh.back_home}
           </a>

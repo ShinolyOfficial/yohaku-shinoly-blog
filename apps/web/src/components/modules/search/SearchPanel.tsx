@@ -113,6 +113,12 @@ export const SearchPanel = ({
     setActiveIndex(0)
   }, [keyword])
 
+  // 支持带 ?q= 的分享链接：挂载后读一次查询串（不参与首屏 SSR，避免闪烁）
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search).get('q')
+    if (query) setKeyword(query)
+  }, [])
+
   const handleChange = useCallback((value: string) => {
     setKeyword(value)
     const next = value
@@ -130,7 +136,7 @@ export const SearchPanel = ({
   )
 
   return (
-    <div className="min-w-0">
+    <div className="min-h-[60vh] min-w-0">
       <div className="text-label-12 uppercase tracking-[4px] text-neutral-5">
         Search
       </div>
@@ -143,7 +149,7 @@ export const SearchPanel = ({
         <input
           // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus
-          className="min-w-0 flex-1 bg-transparent text-title-18 leading-normal text-neutral-9 outline-none placeholder:text-neutral-5"
+          className="min-w-0 flex-1 bg-transparent py-1 text-title-24 leading-normal text-neutral-9 outline-none placeholder:text-neutral-5 [&::-webkit-search-cancel-button]:appearance-none"
           placeholder={labels.placeholder}
           type="search"
           value={keyword}
